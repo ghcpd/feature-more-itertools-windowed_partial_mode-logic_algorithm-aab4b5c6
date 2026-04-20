@@ -1068,7 +1068,7 @@ def windowed(seq, n, fillvalue=None, step=1, partial=True):
     # Create the filler for the next windows. When partial is True,
     # padding ensures we have enough elements to fill the last window.
     if partial:
-        n_padding = step - 1
+        n_padding = min(step - 1, n - 1)
         padding = (fillvalue,) * n_padding
         filler = map(window.append, chain(iterator, padding))
     else:
