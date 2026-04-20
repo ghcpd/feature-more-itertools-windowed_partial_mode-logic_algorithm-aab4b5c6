@@ -1068,15 +1068,16 @@ def windowed(seq, n, fillvalue=None, step=1, partial=True):
     # Create the filler for the next windows. When partial is True,
     # padding ensures we have enough elements to fill the last window.
     if partial:
-        n_padding = step - 1
-        padding = (fillvalue,) * n_padding
+        padding = (_marker,) * (step - 1)
         filler = map(window.append, chain(iterator, padding))
     else:
         filler = map(window.append, iterator)
 
     # Generate the rest of the windows
     for _ in islice(filler, step - 1, None, step):
-        yield tuple(window)
+        if window[0] is _marker:
+            break
+        yield tuple(fillvalue if item is _marker else item for item in window)
 
 
 def substrings(iterable):
