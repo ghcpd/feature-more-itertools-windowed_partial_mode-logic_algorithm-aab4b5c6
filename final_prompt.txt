@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: more-itertools/more-itertools
+- Local repo: /tmp/bugbash_feature-more-itertools-windowed_partial_mode-logic_algorithm-aab4b5c6_goldeneye_6dqz20ny/repo  (read & edit files here)
+- Docker container: bugbash-b3e1b970  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Sliding window produces ghost windows with large step sizes
+
+Hi, I just upgraded more-itertools to the latest version and I'm seeing some really weird behavior in my data pipeline.
+
+I'm processing sensor readings from IoT devices. I collect readings in batches and use sliding windows with a large step to sample every Nth group. After the upgrade, I'm getting extra windows at the end of my data that are filled entirely with None values. These phantom windows are messing up my downstream aggregation because my stats code treats None as missing data and tries to interpolate, which throws off all my averages.
+
+For example, I have a sequence of 7 sensor readings and I'm using a window size of 3 with a step of 7 (to grab one window per batch). Before the upgrade, I'd get exactly one window — just the first three readings. Now I get a second window that's all Nones, which makes no sense since there's no data there.
+
+It seems to only happen when the step is larger than the window size. When step is smaller or equal to the window, everything works fine. The bigger the step relative to the window, the worse it gets — I've seen cases where I get multiple empty windows tacked on at the end.
+
+I wonder if this might be related to some kind of buffer or padding calculation? Maybe a dependency update changed something with how itertools handles boundary conditions? I'm on Python 3.11 on Ubuntu 22.04 if that matters.
+
+This is blocking my deployment since the extra data points corrupt my reporting dashboard. Any help would be greatly appreciated!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-b3e1b970 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-more-itertools-windowed_partial_mode-logic_algorithm-aab4b5c6_goldeneye_6dqz20ny/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-b3e1b970 bash -c "cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-more-itertools-windowed_partial_mode-logic_algorithm-aab4b5c6_goldeneye_6dqz20ny/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-more-itertools-windowed_partial_mode-logic_algorithm-aab4b5c6_goldeneye_6dqz20ny/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-b3e1b970 bash -c "cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-more-itertools-windowed_partial_mode-logic_algorithm-aab4b5c6_goldeneye_6dqz20ny/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
